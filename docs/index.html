@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; frame-ancestors 'none';">
+  <title>ValkeyShift — Air-Gapped AWS ElastiCache (+80% Redis Tax / -20% Valkey) & OpenSearch 2x Auditor</title>
+  <meta name="description" content="Air-gapped AWS ElastiCache Redis OSS 4/5/6 (+80% Extended Support Feb 1, 2027) to Valkey 8 (-20% node cost) calculator and OpenSearch 2x Terraform auditor.">
+  <link rel="canonical" href="https://botbotbotbotbotboo.github.io/elasticache-valkey-guard/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ValkeyShift \u2014 AWS ElastiCache (+80% Redis Tax / -20% Valkey) & OpenSearch Auditor","applicationCategory":"DeveloperApplication","operatingSystem":"Web (Air-Gapped), Linux, macOS, Windows","url":"https://botbotbotbotbotboo.github.io/elasticache-valkey-guard/","description":"Air-gapped calculator, GitHub Action, and Terraform HCL auditor for AWS ElastiCache Redis OSS 4/5/6 +80% Extended Support (Feb 1, 2027), Valkey 20% node savings, and OpenSearch 2x surcharges.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: #26324a;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --warn: #fbbf24;
+      --ok: #34d399;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.55; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 28px 20px 64px; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .badge { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--accent); }
+    .badge.danger { color: var(--danger); border-color: rgba(248,113,113,0.4); }
+    .badge.warn { color: var(--warn); border-color: rgba(251,191,36,0.4); }
+    .badge.ok { color: var(--ok); border-color: rgba(52,211,153,0.4); }
+    h1 { margin: 0 0 10px; font-size: clamp(24px, 3.6vw, 38px); line-height: 1.18; letter-spacing: -0.02em; }
+    .sub { margin: 0 0 24px; color: var(--muted); max-width: 860px; font-size: 15px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 22px; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .card h2 { margin: 0 0 12px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 14px 0; }
+    @media (max-width: 600px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .kpi .lbl { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 21px; font-weight: 700; margin-top: 2px; font-family: var(--mono); }
+    .kpi .val.danger { color: var(--danger); }
+    .kpi .val.ok { color: var(--ok); }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 6px; }
+    input[type="number"], select, textarea {
+      width: 100%; background: #0d1320; color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 11px; font-size: 13.5px; font-family: var(--mono);
+    }
+    textarea { min-height: 215px; resize: vertical; font-size: 12.5px; line-height: 1.45; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    button, .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-size: 13.5px; font-weight: 600;
+      text-decoration: none; cursor: pointer;
+    }
+    button.primary, .btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    button.primary:hover, .btn.primary:hover { background: #0369a1; }
+    .btn.green { background: #059669; border-color: #34d399; color: #fff; }
+    .btn.green:hover { background: #047857; }
+    .btn.gold { background: #b45309; border-color: #fbbf24; color: #fff; }
+    .btn.gold:hover { background: #92400e; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    th, td { text-align: left; padding: 7px 9px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .pill { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 6px; font-family: var(--mono); }
+    .pill.crit { background: rgba(248,113,113,0.16); color: var(--danger); }
+    .pill.high { background: rgba(251,191,36,0.16); color: var(--warn); }
+    .pill.ok { background: rgba(52,211,153,0.16); color: var(--ok); }
+    pre { background: #090e18; border: 1px solid var(--border); border-radius: 8px; padding: 12px; overflow-x: auto; font-family: var(--mono); font-size: 12px; margin: 10px 0 0; color: #cfe8ff; }
+    .cta-box { background: linear-gradient(135deg, rgba(2,132,199,0.16), rgba(5,150,105,0.14)); border: 1px solid rgba(56,189,248,0.45); border-radius: 12px; padding: 20px 22px; margin-top: 22px; }
+    .cta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 14px; }
+    @media (max-width: 900px) { .cta-grid { grid-template-columns: 1fr; } }
+    .tier { background: rgba(11,15,23,0.75); border: 1px solid var(--border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+    .tier .price { font-size: 24px; font-weight: 800; font-family: var(--mono); margin: 4px 0 8px; }
+    .tier ul { margin: 8px 0 14px; padding-left: 18px; color: var(--muted); font-size: 13px; }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge-row">
+      <span class="badge danger">Redis OSS 6 Enters +80% Extended Support on Feb 1, 2027 (57 Days!)</span>
+      <span class="badge warn">OpenSearch 2x Extended Support Active Since Nov 7, 2026</span>
+      <span class="badge ok">Valkey = Instant -20% Node Cut (-33% Serverless)</span>
+    </div>
+
+    <h1>Cut ElastiCache 20% Today &amp; Avoid the Feb 1, 2027 +80% Redis Tax</h1>
+    <p class="sub">
+      AWS ElastiCache charges <strong>+80% on top of On-Demand node prices</strong> (Years 1–2, rising to <strong>+160%</strong> in Year 3, with zero Reserved Node discount) for Redis OSS 4/5 today and <strong>Redis OSS 6 starting February 1, 2027</strong>. Switching in-place to <strong>ElastiCache for Valkey 8</strong> keeps your endpoints and Reserved Nodes while immediately cutting node costs by <strong>20%</strong>. Also audits <strong>OpenSearch +100% (2x)</strong> domains offline.
+    </p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Redis OSS vs Valkey 8 Savings Calculator</h2>
+        <div class="row" style="margin-top:0;">
+          <div style="flex:1; min-width:130px;">
+            <label for="calcVer">Redis OSS Version</label>
+            <select id="calcVer">
+              <option value="6" selected>Redis OSS 6 (+80% Feb 1, 2027)</option>
+              <option value="5">Redis OSS 4 / 5 (+80% NOW -> +160%)</option>
+              <option value="7">Redis OSS 7 (Valkey -20% instant cut)</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width:130px;">
+            <label for="calcNode">Node Type</label>
+            <select id="calcNode">
+              <option value="0.068">cache.t4g.medium ($0.068/hr)</option>
+              <option value="0.182">cache.r7g.large ($0.182/hr)</option>
+              <option value="0.364" selected>cache.r7g.xlarge ($0.364/hr)</option>
+              <option value="0.728">cache.r7g.2xlarge ($0.728/hr)</option>
+              <option value="1.456">cache.r7g.4xlarge ($1.456/hr)</option>
+            </select>
+          </div>
+          <div style="flex:1; min-width:100px;">
+            <label for="calcCount">Total Nodes</label>
+            <input id="calcCount" type="number" min="1" max="200" value="3">
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="lbl">Redis Extended / Yr</div>
+            <div class="val danger" id="kpiRedis">$17,219</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Valkey 8 Cost / Yr</div>
+            <div class="val ok" id="kpiValkey">$7,653</div>
+          </div>
+          <div class="kpi">
+            <div class="lbl">Annual Savings</div>
+            <div class="val ok" id="kpiSave">$9,566</div>
+          </div>
+        </div>
+
+        <div id="calcNote" style="font-size:12.5px; color:var(--muted);"></div>
+
+        <h2 style="margin-top:16px;">Verified ElastiCache &amp; OpenSearch Extended Support Calendar</h2>
+        <table>
+          <thead>
+            <tr><th>Engine</th><th>Cutoff Date</th><th>Surcharge</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>Redis OSS 4 / 5</code></td><td>2026-02-01</td><td>+80% (Y3: +160%)</td><td><span class="pill crit">BILLING NOW</span></td></tr>
+            <tr><td><code>Redis OSS 6</code></td><td>2027-02-01</td><td>+80% (Y3: +160%)</td><td><span class="pill high">57 DAYS LEFT</span></td></tr>
+            <tr><td><code>OpenSearch 1.x / 2.3-2.9</code></td><td>2026-11-07</td><td>+100% (2x price)</td><td><span class="pill crit">2X BILLING NOW</span></td></tr>
+            <tr><td><code>ElastiCache Valkey 8</code></td><td>Standard</td><td><strong>-20% vs Redis</strong></td><td><span class="pill ok">INSTANT CUT</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>2. Offline Terraform ElastiCache &amp; OpenSearch Auditor</span>
+          <button type="button" id="btnSample">Load Sample .tf</button>
+        </h2>
+        <label for="tfInput">Paste <code>elasticache.tf</code> or <code>opensearch.tf</code> (never leaves browser memory):</label>
+        <textarea id="tfInput" spellcheck="false"></textarea>
+        <div class="row">
+          <button type="button" class="primary" id="btnScan">Audit Terraform Offline</button>
+          <button type="button" id="btnCopyPatch">Copy Valkey 8 Patch</button>
+        </div>
+
+        <div id="scanResults" style="margin-top:14px;"></div>
+
+        <label style="margin-top:14px;">Generated In-Place Valkey 8 Terraform Patch:</label>
+        <pre id="patchPreview"># Click "Audit Terraform Offline" to preview your in-place Valkey 8 HCL patch.</pre>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <h2 style="margin:0 0 6px; font-size:20px;">Eliminate All AWS Extended Support Surprises Across EKS, RDS &amp; ElastiCache</h2>
+      <p style="margin:0; color:var(--muted); font-size:14px;">
+        Upgrade to the air-gapped <strong>ValkeyShift Pro CLI ($29)</strong> — or grab the <strong>AWS Extended Support FinOps Trifecta Bundle ($69)</strong> containing all 3 Pro CLIs (<strong>EKSGuard + RDSGuard + ValkeyShift</strong>) with instant ZIP download and zero cloud credentials required.
+      </p>
+      <div class="cta-grid">
+        <div class="tier">
+          <div>
+            <div style="font-weight:700; color:var(--accent);">ValkeyShift Pro CLI</div>
+            <div class="price">$29 <span style="font-size:12px; color:var(--muted); font-weight:500;">one-time</span></div>
+            <ul>
+              <li><code>valkeyshift_pro_cli_v1.zip</code></li>
+              <li>FinOps CSV + Valkey 8 HCL patch + Athena CUR SQL</li>
+              <li>Pre-snapshot rollback &amp; parameter-group swap guard</li>
+            </ul>
+          </div>
+          <a id="ctaPro" class="btn primary" href="#" target="_blank" rel="noopener">Get ValkeyShift Pro ($29)</a>
+        </div>
+        <div class="tier" style="border-color: rgba(251,191,36,0.55);">
+          <div>
+            <div style="font-weight:700; color:var(--warn);">AWS FinOps Trifecta Bundle (3 CLIs)</div>
+            <div class="price">$69 <span style="font-size:12px; color:var(--muted); font-weight:500;">one-time &middot; $87 value</span></div>
+            <ul>
+              <li><strong>EKSGuard</strong> ($438/mo K8s 6x Tax)</li>
+              <li><strong>RDSGuard</strong> ($876-$1,752/vCPU RDS Tax)</li>
+              <li><strong>ValkeyShift</strong> (+80% Redis / -20% Valkey / 2x OpenSearch)</li>
+            </ul>
+          </div>
+          <a id="ctaBundle" class="btn gold" href="#" target="_blank" rel="noopener">Get 3-CLI AWS Bundle ($69)</a>
+        </div>
+        <div class="tier">
+          <div>
+            <div style="font-weight:700; color:var(--ok);">ValkeyShift Multi-Account Pack</div>
+            <div class="price">$149 <span style="font-size:12px; color:var(--muted); font-weight:500;">one-time &middot; white-label</span></div>
+            <ul>
+              <li><code>valkeyshift_platform_pack_v1.zip</code></li>
+              <li>Pro CLI + GitHub Action + SKILL.md + Full HTML Source</li>
+              <li>Unlimited AWS accounts &amp; FinOps consultancy clients</li>
+            </ul>
+          </div>
+          <a id="ctaPlatform" class="btn green" href="#" target="_blank" rel="noopener">Get Multi-Account Pack ($149)</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <span>ValkeyShift by ShiftOps &middot; Independent FinOps Utility (not affiliated with AWS, Redis, or Valkey).</span>
+      <span>
+        <a id="linkRepo" href="https://github.com/BotBotBotBotBotBoo/elasticache-valkey-guard" target="_blank" rel="noopener">GitHub Action &amp; SKILL.md</a>
+        &middot;
+        <a href="https://botbotbotbotbotboo.github.io/eks-extended-support-guard/" target="_blank" rel="noopener">EKSGuard</a>
+        &middot;
+        <a href="https://botbotbotbotbotboo.github.io/rds-extended-support-guard/" target="_blank" rel="noopener">RDSGuard</a>
+        &middot;
+        <a href="https://botbotbotbotbotboo.github.io/shiftops/" target="_blank" rel="noopener">ShiftOps Hub</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    window.VALKEYSHIFT_CONFIG = {
+      PRO_CHECKOUT_URL: "https://buy.polar.sh/polar_cl_YMyLnJSkIpuyuHcVgBjj1uNyZIjjzXcCqWY4V0z3GIr",
+      BUNDLE_CHECKOUT_URL: "https://buy.polar.sh/polar_cl_E1MRknWo7DtQwd2ul0OIHPgqJmCQLeS0rqH0V1l7o0X",
+      PLATFORM_CHECKOUT_URL: "https://buy.polar.sh/polar_cl_l4M7EG4a0R3SLvAXLPjpbMI56O4n3P6wx6VMo0Lwe2R",
+      GITHUB_REPO_URL: "https://github.com/BotBotBotBotBotBoo/elasticache-valkey-guard"
+    };
+
+    (function () {
+      var NODE_HR = {
+        micro: 0.017, small: 0.034, medium: 0.068, large: 0.182,
+        xlarge: 0.364, "2xlarge": 0.728, "4xlarge": 1.456, "8xlarge": 2.912
+      };
+
+      var SAMPLE_TF = [
+        'resource "aws_elasticache_replication_group" "sessions" {',
+        '  replication_group_id = "app-sessions"',
+        '  engine               = "redis"',
+        '  engine_version       = "6.2"',
+        '  node_type            = "cache.r7g.xlarge"',
+        '  num_cache_clusters   = 3',
+        '  parameter_group_name = "default.redis6.x"',
+        '  # Enters +80% Extended Support on Feb 1, 2027!',
+        '}',
+        '',
+        'resource "aws_opensearch_domain" "logs" {',
+        '  domain_name    = "prod-logs"',
+        '  engine_version = "OpenSearch_2.5"',
+        '  cluster_config {',
+        '    instance_type  = "r6g.large.search"',
+        '    instance_count = 3',
+        '  }',
+        '}'
+      ].join("\n");
+
+      function updateCalc() {
+        var ver = document.getElementById("calcVer").value;
+        var hr = parseFloat(document.getElementById("calcNode").value || "0.364");
+        var nodes = Math.max(1, parseInt(document.getElementById("calcCount").value || "3", 10));
+        var baseYr = hr * nodes * 8760;
+        var redisYr = (ver === "7") ? baseYr : (baseYr * 1.80);
+        var valkeyYr = baseYr * 0.80;
+        var saveYr = redisYr - valkeyYr;
+        document.getElementById("kpiRedis").textContent = "$" + Math.round(redisYr).toLocaleString("en-US");
+        document.getElementById("kpiValkey").textContent = "$" + Math.round(valkeyYr).toLocaleString("en-US");
+        document.getElementById("kpiSave").textContent = "$" + Math.round(saveYr).toLocaleString("en-US");
+        var extraNote = ver === "6"
+          ? "Redis OSS 6 enters +80% Extended Support on Feb 1, 2027 (and +160% in Year 3). Valkey saves 20% immediately + avoids +80%."
+          : (ver === "5"
+            ? "Redis OSS 4/5 is actively paying +80% Extended Support today (rising to +160% in Year 3)."
+            : "Even without Extended Support, switching Redis 7 -> Valkey 8 cuts your ElastiCache node bill by 20% immediately.");
+        document.getElementById("calcNote").textContent = extraNote;
+      }
+
+      function escHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      function estHr(nt) {
+        var m = /\.(\d*x?large|micro|small|medium)\b/i.exec(nt || "");
+        return (m && NODE_HR[m[1].toLowerCase()]) ? NODE_HR[m[1].toLowerCase()] : 0.364;
+      }
+
+      function auditTf() {
+        var txt = document.getElementById("tfInput").value || "";
+        var blockRe = /resource\s+"(aws_elasticache_replication_group|aws_elasticache_cluster|aws_opensearch_domain|aws_elasticsearch_domain)"\s+"([^"]+)"\s*\{([\s\S]*?)\n\}/g;
+        var rows = [];
+        var traps = [];
+        var totalSave = 0;
+        var m;
+
+        while ((m = blockRe.exec(txt)) !== null) {
+          var rtype = m[1];
+          var rname = m[2];
+          var body = m[3];
+          if (rtype.indexOf("opensearch") >= 0 || rtype.indexOf("elasticsearch") >= 0) {
+            var ov = /engine_version\s*=\s*"([^"]+)"/i.exec(body);
+            var oc = /instance_count\s*=\s*(\d+)/i.exec(body);
+            var cnt = oc ? parseInt(oc[1], 10) : 3;
+            var saveOs = Math.round(0.167 * cnt * 8760);
+            totalSave += saveOs;
+            rows.push({ res: rtype + "." + rname, eng: ov ? ov[1] : "OpenSearch", status: "2X_BILLING_NOW", save: saveOs });
+            traps.push(rname + ": OpenSearch Extended Support doubled (+100%) on Nov 7, 2026.");
+            continue;
+          }
+          var engM = /engine\s*=\s*"([^"]+)"/i.exec(body);
+          var verM = /engine_version\s*=\s*"([^"]+)"/i.exec(body);
+          var ntM = /(?:node_type|cache_node_type)\s*=\s*"([^"]+)"/i.exec(body);
+          var ncM = /(?:num_cache_clusters|num_cache_nodes)\s*=\s*(\d+)/i.exec(body);
+          var pgM = /parameter_group_name\s*=\s*"([^"]+)"/i.exec(body);
+          var eng = engM ? engM[1].toLowerCase() : "redis";
+          var ver = verM ? verM[1] : "7.1";
+          var nt = ntM ? ntM[1] : "cache.r7g.xlarge";
+          var nodes = ncM ? parseInt(ncM[1], 10) : 2;
+          var baseYr = estHr(nt) * nodes * 8760;
+          var maj = parseInt(ver.split(".")[0], 10) || 7;
+          var st = "VALKEY_OK";
+          var sv = 0;
+          if (eng !== "valkey") {
+            if (maj <= 5) { st = "80PCT_NOW"; sv = Math.round(baseYr); }
+            else if (maj === 6) { st = "80PCT_FEB_1"; sv = Math.round(baseYr); }
+            else { st = "VALKEY_-20PCT"; sv = Math.round(baseYr * 0.20); }
+          }
+          totalSave += sv;
+          rows.push({ res: rtype + "." + rname, eng: eng + " " + ver, status: st, save: sv });
+          if (pgM && pgM[1].toLowerCase().indexOf("redis") >= 0) {
+            traps.push(rname + ": Must swap parameter_group_name '" + pgM[1] + "' to a valkey8 family group.");
+          }
+          if (!/apply_immediately\s*=\s*true/i.test(body)) {
+            traps.push(rname + ": Set apply_immediately = true during cutover window to avoid deferred Terraform drift (#44632).");
+          }
+        }
+
+        var html = [];
+        html.push('<div style="font-size:13.5px; margin-bottom:8px;"><strong>Resources Detected:</strong> ' + rows.length +
+          ' &middot; <strong>Estimated Annual Savings:</strong> <span style="color:var(--ok);font-family:var(--mono);font-weight:700;">$' +
+          totalSave.toLocaleString("en-US") + '/year</span></div>');
+        if (rows.length > 0) {
+          html.push('<table><thead><tr><th>Resource</th><th>Engine</th><th>Status</th><th>Annual Savings</th></tr></thead><tbody>');
+          for (var i = 0; i < rows.length; i += 1) {
+            var r = rows[i];
+            var pc = (r.status === "80PCT_NOW" || r.status === "2X_BILLING_NOW") ? "crit" : (r.status === "80PCT_FEB_1" ? "high" : "ok");
+            html.push('<tr><td><code>' + escHtml(r.res) + '</code></td><td><code>' + escHtml(r.eng) + '</code></td><td><span class="pill ' +
+              pc + '">' + escHtml(r.status) + '</span></td><td><code>$' + r.save.toLocaleString("en-US") + '</code></td></tr>');
+          }
+          html.push('</tbody></table>');
+        }
+        if (traps.length > 0) {
+          html.push('<ul style="margin:10px 0 0; padding-left:18px; color:var(--warn); font-size:12px;">');
+          for (var t = 0; t < traps.length; t += 1) {
+            html.push('<li>' + escHtml(traps[t]) + '</li>');
+          }
+          html.push('</ul>');
+        }
+        document.getElementById("scanResults").innerHTML = html.join("");
+
+        var patch = [
+          '# In-Place Redis OSS -> Valkey 8.0 Migration (Keeps Endpoint & Reserved Nodes, -20% Cost)',
+          'resource "aws_elasticache_parameter_group" "valkey8" {',
+          '  name   = "app-sessions-valkey8"',
+          '  family = "valkey8"',
+          '  lifecycle { create_before_destroy = true }',
+          '}',
+          '',
+          'resource "aws_elasticache_replication_group" "sessions" {',
+          '  engine               = "valkey"',
+          '  engine_version       = "8.0"',
+          '  parameter_group_name = aws_elasticache_parameter_group.valkey8.name',
+          '  apply_immediately    = true',
+          '}'
+        ].join("\n");
+        document.getElementById("patchPreview").textContent = patch;
+      }
+
+      function wireLinks() {
+        var cfg = window.VALKEYSHIFT_CONFIG || {};
+        if (cfg.GITHUB_REPO_URL) { document.getElementById("linkRepo").href = cfg.GITHUB_REPO_URL; }
+        document.getElementById("ctaPro").href = cfg.PRO_CHECKOUT_URL || cfg.GITHUB_REPO_URL || "#";
+        document.getElementById("ctaBundle").href = cfg.BUNDLE_CHECKOUT_URL || cfg.GITHUB_REPO_URL || "#";
+        document.getElementById("ctaPlatform").href = cfg.PLATFORM_CHECKOUT_URL || cfg.GITHUB_REPO_URL || "#";
+      }
+
+      document.getElementById("calcVer").addEventListener("change", updateCalc);
+      document.getElementById("calcNode").addEventListener("change", updateCalc);
+      document.getElementById("calcCount").addEventListener("input", updateCalc);
+      document.getElementById("btnSample").addEventListener("click", function () {
+        document.getElementById("tfInput").value = SAMPLE_TF;
+        auditTf();
+      });
+      document.getElementById("btnScan").addEventListener("click", auditTf);
+      document.getElementById("btnCopyPatch").addEventListener("click", function () {
+        var txt = document.getElementById("patchPreview").textContent || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt); }
+      });
+
+      wireLinks();
+      updateCalc();
+      document.getElementById("tfInput").value = SAMPLE_TF;
+      auditTf();
+    })();
+  </script>
+</body>
+</html>

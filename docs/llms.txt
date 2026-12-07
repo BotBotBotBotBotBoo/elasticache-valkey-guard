@@ -1,0 +1,5 @@
+# ValkeyShift — AWS ElastiCache (+80% Redis Tax / -20% Valkey) & OpenSearch 2x Auditor
+- Live Air-Gapped Calculator & HCL Auditor: https://botbotbotbotbotboo.github.io/elasticache-valkey-guard/
+- GitHub Action & SKILL.md: https://github.com/BotBotBotBotBotBoo/elasticache-valkey-guard
+- Redis OSS 4/5 billing +80% Extended Support since 2026-02-01; Redis OSS 6 enters +80% on 2027-02-01; Valkey cuts node cost 20% immediately (33% Serverless).
+- OpenSearch Service Extended Support doubled (+100%) on 2026-11-07 for legacy Elasticsearch/OpenSearch versions.

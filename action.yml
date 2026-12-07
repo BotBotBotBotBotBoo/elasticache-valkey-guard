@@ -1,0 +1,40 @@
+name: "ValkeyShift - ElastiCache 80% Tax & Valkey Auditor"
+description: "Air-gapped CI audit for AWS ElastiCache Redis 4/5/6 (+80% fee Feb 1, 2027), Valkey 20% cut & OpenSearch 2x tax."
+author: "ShiftOps"
+branding:
+  icon: "zap"
+  color: "yellow"
+inputs:
+  path:
+    description: "Terraform directory containing ElastiCache or OpenSearch resources"
+    required: false
+    default: "."
+  fail-on-surcharge:
+    description: "Fail workflow if Redis 4/5/6 or OpenSearch 2x Extended Support exposure is detected"
+    required: false
+    default: "false"
+  site-url:
+    description: "Optional toolkit URL for summary links"
+    required: false
+    default: "https://botbotbotbotbotboo.github.io/elasticache-valkey-guard"
+runs:
+  using: "composite"
+  steps:
+    - name: Run air-gapped ElastiCache & OpenSearch Extended Support Audit
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL: ${{ inputs.fail-on-surcharge }}
+        INPUT_SITE_URL: ${{ inputs.site-url }}
+      run: |
+        FLAG=""
+        if [ "$INPUT_FAIL" = "true" ]; then
+          FLAG="--fail-on-surcharge"
+        fi
+        python3 -B "${{ github.action_path }}/scripts/audit_elasticache_valkey.py" \
+          --path "$INPUT_PATH" \
+          --site-url "$INPUT_SITE_URL" \
+          --checkout-29 "https://buy.polar.sh/polar_cl_YMyLnJSkIpuyuHcVgBjj1uNyZIjjzXcCqWY4V0z3GIr" \
+          --checkout-69 "https://buy.polar.sh/polar_cl_E1MRknWo7DtQwd2ul0OIHPgqJmCQLeS0rqH0V1l7o0X" \
+          --checkout-149 "https://buy.polar.sh/polar_cl_l4M7EG4a0R3SLvAXLPjpbMI56O4n3P6wx6VMo0Lwe2R" \
+          $FLAG
